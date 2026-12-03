@@ -49,8 +49,9 @@ def base_documents() -> tuple[Document, ...]:
 def _llm():
     if not config.DEEPSEEK_API_KEY:
         raise MissingAPIKey(
-            "DEEPSEEK_API_KEY is not set. Add it to your .env file (local) "
-            "or to Project Settings → Environment Variables (Vercel)."
+            "DEEPSEEK_API_KEY is not set. Add it to your .env file (local), "
+            "Settings → Variables and secrets (Hugging Face Space), "
+            "or Environment Variables (Vercel), then restart the app."
         )
     from langchain_deepseek import ChatDeepSeek
 

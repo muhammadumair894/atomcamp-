@@ -1,7 +1,23 @@
+---
+title: Docs Chatbot
+emoji: 📄
+colorFrom: indigo
+colorTo: blue
+sdk: gradio
+sdk_version: 6.33.0
+python_version: "3.12"
+app_file: spaces_app.py
+pinned: false
+short_description: Chat with your documents using LangChain and DeepSeek
+---
+
 # 📄 Docs Chatbot (LangChain + DeepSeek + Gradio)
 
 A chatbot that answers questions from your own files. Retrieval-augmented generation (RAG) with
-**LangChain**, the **DeepSeek** API and a **Gradio** UI, ready to deploy on **Vercel**.
+**LangChain**, the **DeepSeek** API and a **Gradio** UI. It deploys to **Hugging Face Spaces**
+(recommended) or **Vercel**.
+
+> The block at the top of this file is the Hugging Face Space configuration. Keep it when editing.
 
 ```
 question ─► BM25 retriever (data/ + your uploads) ─► top-k chunks ─► DeepSeek (LangChain) ─► answer + sources
@@ -25,7 +41,8 @@ app/
   chain.py       # prompt | ChatDeepSeek | parser, plus sources
   ui.py          # Gradio Blocks UI
 api/index.py     # FastAPI + Gradio ASGI app (Vercel entry point)
-main.py          # local runner
+main.py          # local runner (FastAPI + uvicorn)
+spaces_app.py    # Hugging Face Spaces entry point
 data/            # put your knowledge-base files here
 tests/           # pytest (no API key needed; the LLM is faked)
 vercel.json
@@ -54,6 +71,22 @@ Drop files into `data/` and restart the app, or redeploy. Delete the sample `dat
 git remote add origin https://github.com/<you>/docs-chatbot.git
 git push -u origin main
 ```
+
+## Deploy to Hugging Face Spaces (recommended)
+
+A Space is a long-running server, so answers stream word by word and uploads are not limited to 4.5 MB.
+
+1. On huggingface.co, choose **New → Space**. Pick the **Gradio** SDK and the free **CPU basic** hardware.
+2. In the Space, open **Settings → Variables and secrets → New secret**. Add `DEEPSEEK_API_KEY`.
+3. Upload the code with the Hugging Face CLI (`pip install huggingface_hub`, then `hf auth login`):
+
+   ```bash
+   hf upload <you>/<space-name> . . --repo-type space --exclude ".venv/*" ".env" ".git/*" "tests/*"
+   ```
+
+The Space installs `requirements.txt`, runs `spaces_app.py`, and serves the app at
+`https://huggingface.co/spaces/<you>/<space-name>`. Free Spaces sleep after 48 hours without
+visitors and wake on the next visit, which takes about a minute.
 
 ## Deploy to Vercel
 
